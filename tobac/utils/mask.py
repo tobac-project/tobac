@@ -532,7 +532,7 @@ def convert_cell_mask_to_features(
                     "Duplicate cell values found for a single timestep in features that does not match the provided stub value. This may be because the stub value provided is incorrect."
                 )
 
-            features_slice = features_slice[~features_slice.duplicated()]
+            features_slice = features_slice[~features_slice.cell.duplicated()]
 
             cell_mapper = xr.DataArray(
                 features_slice.feature.copy(),
