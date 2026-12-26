@@ -200,6 +200,62 @@ def test_merge_split_MEST_frame_len():
     assert len(mergesplit_output["track"]) == 1
 
 
+def test_merge_split_MEST_frame_len_long_cells():
+    """
+    Test that frame_len is compared to the gap between the end of one cell and
+    the start of another, regardless of how long the two cells exist
+    """
+    # Cell 2 starts one frame after and one grid point away from the end of
+    # cell 1, expect link from the end of cell 1 to the start of cell 2
+    test_features = pd.DataFrame(
+        {
+            "feature": np.arange(1, 21),
+            "hdim_1": np.full(20, 50),
+            "hdim_2": np.arange(20),
+            "cell": np.repeat([1, 2], 10),
+            "frame": np.arange(20),
+            "time": pd.date_range("2000-01-01", periods=20, freq="5min"),
+        }
+    )
+
+    mergesplit_output = mergesplit.merge_split_MEST(
+        test_features,
+        dxy=1,
+        distance=5,
+        frame_len=1,
+    )
+    assert len(mergesplit_output["track"]) == 1
+    assert mergesplit_output["cell_ends_with_merge"].values.tolist() == [True, False]
+    assert mergesplit_output["cell_starts_with_split"].values.tolist() == [False, True]
+
+
+def test_merge_split_MEST_frame_len_unrelated_cells():
+    """
+    Test that a cell ending where another cell started many frames earlier is
+    not linked to it
+    """
+    # Cell 2 starts far away from the end of cell 1, and ends where cell 1
+    # started 19 frames earlier, expect no link
+    test_features = pd.DataFrame(
+        {
+            "feature": np.arange(1, 21),
+            "hdim_1": np.full(20, 50),
+            "hdim_2": np.concatenate([np.arange(0, 100, 10), np.arange(45, -5, -5)]),
+            "cell": np.repeat([1, 2], 10),
+            "frame": np.arange(20),
+            "time": pd.date_range("2000-01-01", periods=20, freq="5min"),
+        }
+    )
+
+    mergesplit_output = mergesplit.merge_split_MEST(
+        test_features,
+        dxy=1,
+        distance=25,
+        frame_len=5,
+    )
+    assert len(mergesplit_output["track"]) == 2
+
+
 def test_merge_split_MEST_no_cell():
     """
     Test merge/split in cases with features with no cell
