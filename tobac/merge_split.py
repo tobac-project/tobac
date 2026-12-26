@@ -234,7 +234,7 @@ def merge_split_MEST(
 
     # Remove edges where the frame gap is greater than frame_len, and also remove connections to the same cell
     wh_frame_len = (
-        np.abs(first["frame"].values[nodes] - last["frame"].values[neighbours])
+        np.abs(first["frame"].values[neighbours] - last["frame"].values[nodes])
         <= frame_len
     )
     wh_valid_edge = np.logical_and(wh_frame_len, nodes != neighbours)
