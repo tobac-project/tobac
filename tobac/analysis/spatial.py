@@ -201,6 +201,9 @@ def calculate_distance(
         )
         dlat = lat2_r - lat1_r
         dlon = lon2_r - lon1_r
+        # Use the shortest signed arc across either longitude seam. Removing
+        # whole turns keeps the original direction for an exact half turn.
+        dlon -= 2 * np.pi * np.rint(dlon / (2 * np.pi))
         dx = RADIUS_EARTH * dlon * np.cos((lat1_r + lat2_r) / 2) * 1000
         dy = RADIUS_EARTH * dlat * 1000
 

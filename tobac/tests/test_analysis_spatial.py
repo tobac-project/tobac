@@ -230,6 +230,39 @@ def test_calculate_velocity_individual_latlon(lat_coord, lon_coord):
 
 
 @pytest.mark.parametrize(
+    "start, end, degrees",
+    [
+        (179.9, -179.9, 0.2),
+        (-179.9, 179.9, -0.2),
+        (359.9, 0.1, 0.2),
+        (0.1, 359.9, -0.2),
+        (10.0, 10.2, 0.2),
+        (0.0, 180.0, 180.0),
+        (0.0, -180.0, -180.0),
+    ],
+)
+def test_velocity_across_longitude_seam(start, end, degrees):
+    """An equatorial track follows the short arc in either longitude convention."""
+    features = pd.DataFrame(
+        {
+            "time": pd.date_range("2020-01-01", periods=2, freq="h"),
+            "latitude": [0.0, 0.0],
+            "longitude": [start, end],
+        }
+    )
+    velocity = calculate_velocity_individual(
+        features.iloc[0],
+        features.iloc[1],
+        method_distance="latlon",
+        return_components=True,
+    )
+    expected_vx = 6378e3 * np.radians(degrees) / 3600
+    assert velocity["v"] == pytest.approx(abs(expected_vx))
+    assert velocity["vx"] == pytest.approx(expected_vx)
+    assert velocity["vy"] == pytest.approx(0.0)
+
+
+@pytest.mark.parametrize(
     "time_format", ("datetime", "datetime64", "proleptic_gregorian", "360_day")
 )
 def test_calculate_velocity(time_format):
